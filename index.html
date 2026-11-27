@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Bill &amp; Loretta's Family</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Permanent+Marker&display=swap">
+<style>
+/* VOICE: warm, plain-spoken, made for kids and teens meeting relatives they barely know.
+   IDEA: a family reunion where everyone wears a name tag, and every tag tells YOU how you're related.
+   PICTURE: a tree drawn from the data: one branch per sibling, one leaf per person in that family.
+   COLOUR and TYPE: white ground, ink, one colour per branch like colour-coded reunion tags; Permanent Marker for handwritten names, Figtree for everything else.
+   LAYOUT: tree up top, then each branch as a band of name tags by generation; tap any tag for details; a name game to learn faces. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171a);--ink:light-dark(#1b1d21,#eef0f2);--mute:light-dark(#5d636b,#a3a9b1);--card:light-dark(#ffffff,#1f2226);--line:light-dark(#e3e5e8,#30343a);--soft:light-dark(#f4f5f7,#1b1e22);--root:#c98d00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{text-wrap:balance;line-height:1.05;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px max(5vw,16px)}
+.bar strong{font-weight:800;margin-inline-end:auto}
+label.me{display:flex;gap:8px;align-items:center;font-weight:600;color:var(--mute)}
+select,button{font:inherit;color:inherit}
+select{font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px}
+.tabs button{min-height:40px;padding:0 16px;border:0;border-radius:9px;background:none;font-weight:600;cursor:pointer;color:var(--mute)}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+button:focus-visible,select:focus-visible,.tag:focus-visible{outline:3px solid #2f5bd3;outline-offset:2px}
+.hero h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+.hero p{max-width:62ch;color:var(--mute);margin:12px 0 0;font-size:17px}
+.tree{width:100%;height:auto;display:block;margin-top:18px;max-height:420px}
+.tree .br{cursor:pointer}.tree .br:hover .lf{transform:scale(1.15)}
+.lf{transform-box:fill-box;transform-origin:center;transition:transform .2s}
+.roots{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center;margin-top:8px}
+.roots .amp{font:32px 'Permanent Marker',cursive;color:var(--root)}
+.branch{border-top:1px solid var(--line)}
+.branch h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
+.branch h2 span{color:var(--c)}
+.gen{margin-top:22px}
+.gen>h3{font-size:16px;font-weight:600;color:var(--mute);margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:14px}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.unit{background:var(--soft);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.unit .row{gap:10px}
+.unit .next{border-top:1px dashed var(--line);padding-top:10px}
+.unit .next small{display:block;color:var(--mute);font-weight:600;margin-bottom:8px}
+.tag{--c:var(--root);display:flex;flex-direction:column;width:210px;max-width:100%;border:0;padding:0;border-radius:12px;background:var(--card);box-shadow:0 1px 0 var(--line),0 6px 18px -10px #0005;overflow:hidden;cursor:pointer;text-align:start;transition:transform .15s}
+.tag:hover{transform:translateY(-2px)}
+.tag.sm{width:190px}
+.tag .hb{background:var(--c);color:#fff;font-weight:800;font-size:14px;line-height:1.25;padding:6px 12px}
+.tag .bd{display:flex;gap:10px;align-items:center;padding:10px 12px 12px}
+.av{flex:none;width:60px;height:60px;border-radius:50%;background:color-mix(in srgb,var(--c) 18%,var(--card));color:var(--c);display:grid;place-items:center;font-weight:800;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.nm{font:24px/1.1 'Permanent Marker',cursive;display:block}
+.tag.sm .nm{font-size:20px}
+.sub{font-size:13px;color:var(--mute);display:block}
+.tag.me{outline:3px solid var(--c);outline-offset:2px}
+.ghost{display:inline-flex;align-items:center;min-height:60px;padding:0 14px;border:2px dashed var(--line);border-radius:12px;color:var(--mute);font-weight:600;font-size:14px}
+.later{flex-basis:100%;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:10px}.later small{color:var(--mute);font-weight:600}
+.panel a.fb{display:inline-flex;align-items:center;min-height:44px;margin:12px 24px 0;padding:0 16px;border-radius:10px;background:#1877f2;color:#fff;font-weight:700;text-decoration:none}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+/* drawer */
+.scrim{position:fixed;inset:0;background:#0006;display:none;z-index:9}
+.scrim.on{display:block}
+.panel{position:fixed;z-index:10;inset:auto 0 0 0;max-height:85vh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:0 0 24px;transform:translateY(105%);transition:transform .25s}
+.panel.on{transform:none}
+@media(min-width:760px){.panel{inset:0 0 0 auto;width:420px;max-height:none;border-radius:20px 0 0 20px;transform:translateX(105%)}}
+.panel .hb{background:var(--c);color:#fff;padding:22px 24px 18px;font-weight:800;font-size:18px;position:relative}
+.panel .hb .nm{font-size:40px;margin-top:6px}
+.panel .big{width:132px;height:132px;border-radius:50%;object-fit:cover;display:block;border:4px solid #fff;margin-bottom:12px;background:#fff3}
+.panel .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff3;color:#fff;font-size:22px;cursor:pointer}
+.panel dl{margin:0;padding:8px 24px}
+.panel dt{font-size:13px;color:var(--mute);font-weight:600;margin-top:14px}
+.panel dd{margin:2px 0 0;font-size:17px}
+.panel .how{padding:16px 24px 0;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{border:1px solid var(--line);background:var(--soft);border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer;font-weight:600;font-size:14px}
+/* game */
+.game{max-width:640px;margin:0 auto}
+.card{background:var(--soft);border-radius:20px;padding:24px;text-align:center}
+.card .av{width:96px;height:96px;font-size:36px;margin:0 auto 14px}
+.card .q{font-size:clamp(20px,3vw,26px);font-weight:800;line-height:1.2}
+.card .clue{color:var(--mute);margin-top:8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.opts button{min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--card);font:22px 'Permanent Marker',cursive;cursor:pointer}
+.opts button.ok{border-color:#128a7e;background:color-mix(in srgb,#128a7e 15%,var(--card))}
+.opts button.no{border-color:#e2492f;opacity:.7}
+.score{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-weight:600;color:var(--mute)}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:800;cursor:pointer}
+[hidden]{display:none!important}
+@media(max-width:600px){.tag{width:100%}.tag.sm{width:calc(50% - 5px)}.bar strong{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <strong>Bill &amp; Loretta's Family</strong>
+  <label class="me">I'm <select id="me"></select></label>
+  <div class="tabs" role="group" aria-label="View">
+    <button id="tFam" aria-pressed="true">Family</button>
+    <button id="tGame" aria-pressed="false">Name game</button>
+  </div>
+</div></div>
+
+<main id="fam">
+  <section class="band hero"><div class="wrap">
+    <h1>Everyone who came from Bill &amp; Loretta</h1>
+    <p id="lede">Grandpa Bill and Grandma Loretta had five kids: Mike, Brian, Lisa, Amber, and Eric. Grandma Loretta passed away in 2016. Pick who you are up top and every name tag will tell you how that person is related to you. Tap anyone to learn more.</p>
+    <svg class="tree" id="tree" viewBox="0 0 900 400" role="img" aria-label="Family tree with one branch per child of Bill and Loretta"></svg>
+    <div class="roots" id="roots"></div>
+  </div></section>
+  <div id="branches"></div>
+  <section class="band"><div class="wrap"><p class="note">Names, towns, and photos come from Facebook. Dashed boxes are kids whose names we still need.</p></div></section>
+</main>
+
+<main id="game" hidden>
+  <section class="band"><div class="game">
+    <div class="card" id="gcard"></div>
+    <div class="score"><span id="gscore">0 of 0</span><button class="btn" id="gnext">Next person</button></div>
+  </div></section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel" aria-live="polite"></aside>
+
+<script>
+{
+// ---- Family data: one record per person. parents = ids, spouse = id. ----
+const people = [
+  {id:'bill',name:'Bill',g:'m',spouse:'barbara',ex:['dixie'],place:'Rapid City, SD',fb:'bill.wendt.96'},
+  {id:'loretta',name:'Loretta',g:'f',died:'2016',fb:'loretta.j.wendt'},
+  {id:'dixie',name:'Dixie',g:'f',ex:['bill'],died:'2021',place:'Rapid City, SD',fb:'dixie.daly.1',about:'Married Grandpa Bill in 2018.'},
+  {id:'barbara',name:'Barbara',g:'f',spouse:'bill'},
+
+  {id:'mike',name:'Mike',g:'m',parents:['bill','loretta'],spouse:'kai',ex:['karla'],place:'Sioux Falls, SD',bday:'March 28',about:'The oldest. Works at Empire Auto Sales.',fb:'mike.wendt.373482'},
+  {id:'kai',name:'Kai',g:'f',spouse:'mike',place:'Shakopee, MN',fb:'Kaignaou24'},
+  {id:'karla',name:'Karla',g:'f',ex:['mike'],place:'Sioux Falls, SD',fb:'1111hbvg'},
+  {id:'derik',name:'Derik',g:'m',parents:['mike','karla'],spouse:'larae',place:'Sioux Falls, SD',bday:'November 25',fb:'derik.wendt',more:1},
+  {id:'larae',name:'LaRae',g:'f',spouse:'derik',place:'Sioux Falls, SD'},
+  {id:'ella',name:'Ella',g:'f',parents:['derik','larae']},
+  {id:'darren',name:'Darren',g:'m',parents:['mike','karla'],spouse:'darrenwife',place:'Sioux Falls, SD',fb:'darren.wendt.9',more:1},
+  {id:'darrenwife',name:'Name needed',unknown:true,g:'f',spouse:'darren'},
+  {id:'cory',name:'Cory',g:'m',parents:['mike','karla'],place:'Sioux Falls, SD',bday:'October 7',fb:'cory.wendt1'},
+  {id:'hannah',name:'Hannah',g:'f',parents:['mike','karla'],place:'Sioux Falls, SD',fb:'hannah.went.3'},
+  {id:'david',name:'David',g:'m',parents:['mike','karla'],place:'Sioux Falls, SD',about:'Mike\'s youngest son.',fb:'david.wendt.92754'},
+  {id:'bethany',name:'Bethany',g:'f',parents:['mike','karla'],place:'Sioux Falls, SD',about:'Mike\'s youngest daughter.',fb:'profile.php?id=61574615907720'},
+
+  {id:'brian',name:'Brian',g:'m',parents:['bill','loretta'],spouse:'kelsey',ex:['faith'],about:'Second oldest.'},
+  {id:'kelsey',name:'Kelsey',g:'f',spouse:'brian',fb:'kelsey.emme'},
+  {id:'faith',name:'Faith',g:'f',ex:['brian'],place:'Rapid City, SD',fb:'faith.wendt.1'},
+  {id:'aaron',name:'Aaron',g:'m',parents:['brian','faith'],spouse:'tarah',ex:['jazzy'],fb:'aaron.wendt.391'},
+  {id:'tarah',name:'Tarah',g:'f',spouse:'aaron',place:'Piedmont, SD',fb:'wendt.t'},
+  {id:'jazzy',name:'Jazzy',g:'f',ex:['aaron'],place:'Rapid City, SD',fb:'messenger.of.love'},
+  {id:'nicole',name:'Nicole',g:'f',parents:['aaron','jazzy'],about:'Sophomore (2026).'},
+  {id:'isaiah',name:'Isaiah',g:'m',parents:['aaron','jazzy'],about:'Freshman (2026).'},
+  {id:'abigail',name:'Abigail',g:'f',parents:['aaron','tarah'],about:'2 years old (2026).'},
+  {id:'madison',name:'Madison',g:'f',parents:['aaron','tarah'],about:'1 year old (2026).'},
+  {id:'ashley',name:'Ashley',g:'f',parents:['brian','faith'],spouse:'willie',fb:'ashley.behlings'},
+  {id:'willie',name:'Willie',g:'m',spouse:'ashley'},
+  {id:'kellie',name:'Kellie',g:'f',parents:['brian','faith'],spouse:'carl',fb:'kellie.johnson.9022',more:4},
+  {id:'carl',name:'Carl',g:'m',spouse:'kellie',fb:'carl.johnson.1806'},
+  {id:'brooke',name:'Brooke',g:'f',parents:['kellie','carl'],about:'Kellie and Carl\'s oldest of five.'},
+
+  {id:'lisa',name:'Lisa',g:'f',parents:['bill','loretta'],ex:['robert'],bday:'March 23',fb:'lisa.w.mccarthy.3'},
+  {id:'robert',name:'Robert',g:'m',ex:['lisa'],fb:'robert.cranmore'},
+  {id:'zach',name:'Zach',g:'m',parents:['lisa','robert'],place:'Box Elder, SD',fb:'zcranmore'},
+  {id:'matt',name:'Matt',g:'m',parents:['lisa','robert'],place:'Rapid City, SD',about:'Engaged to Catalina.',fb:'matt.cranmore'},
+  {id:'paiglyn',name:'Paiglyn',g:'f',parents:['lisa','robert'],place:'Rapid City, SD',fb:'paiglyn.h.cranmore'},
+
+  {id:'amber',name:'Amber',g:'f',parents:['bill','loretta'],spouse:'jeffm',ex:['jeffb'],place:'Scottsdale, AZ',bday:'February 4',fb:'Just.Me.ALB'},
+  {id:'jeffm',name:'Jeff',nick:'Jeff M.',g:'m',spouse:'amber',place:'Scottsdale, AZ',about:'Jeff Morrow.'},
+  {id:'jeffb',name:'Jeff',nick:'Jeff B.',g:'m',ex:['amber'],place:'Omaha, NE',about:'Jeff Boots.',fb:'jeffrey.allen.boots'},
+  {id:'devin',name:'Devin',g:'m',parents:['amber','jeffb'],spouse:'sierra',place:'Papillion, NE',fb:'devin.boots',more:3},
+  {id:'sierra',name:'Sierra',g:'f',spouse:'devin',fb:'sierraboots1223'},
+  {id:'skylar',name:'Skylar',g:'f',parents:['amber','jeffb'],spouse:'tanner',place:'Neola, IA',fb:'skylar.boots',more:3},
+  {id:'tanner',name:'Tanner',g:'m',spouse:'skylar',place:'Neola, IA'},
+
+  {id:'eric',name:'Eric',g:'m',parents:['bill','loretta'],spouse:'christina',place:'Council Bluffs, IA',bday:'February 13',about:'Director of Digital Content & Communications at Christ Community Church in Omaha.',fb:'etwendt'},
+  {id:'christina',name:'Christina',g:'f',spouse:'eric',place:'Council Bluffs, IA',fb:'christinamwendt'},
+  {id:'madi',name:'Madi',g:'f',parents:['eric','christina'],place:'Council Bluffs, IA',about:'Class of 2027.'},
+  {id:'dexter',name:'Dexter',nick:'Dex',g:'m',parents:['eric','christina'],place:'Council Bluffs, IA',about:'Class of 2029.'}
+];
+const PHOTOS = {"nicole": "images/nicole.jpg", "isaiah": "images/isaiah.jpg", "abigail": "images/abigail.jpg", "madison": "images/madison.jpg", "bill": "images/bill.jpg", "loretta": "images/loretta.jpg", "mike": "images/mike.jpg", "lisa": "images/lisa.jpg", "amber": "images/amber.jpg", "jeff": "images/jeff.jpg", "dexter": "images/dexter.jpg", "madi": "images/madi.jpg", "christina": "images/christina.jpg", "eric": "images/eric.jpg", "derik": "images/derik.jpg", "paiglyn": "images/paiglyn.jpg", "devin": "images/devin.jpg", "skylar": "images/skylar.jpg", "tanner": "images/tanner.jpg", "aaron": "images/aaron.jpg", "kellie": "images/kellie.jpg", "ashley": "images/ashley.jpg", "faith": "images/faith.jpg", "brian": "images/brian.jpg", "barbara": "images/barbara.jpg", "kai": "images/kai.jpg", "tarah": "images/tarah.jpg", "robert": "images/robert.jpg", "jeffboots": "images/jeffboots.jpg", "sierra": "images/sierra.jpg", "darren": "images/darren.jpg", "darrenwife": "images/darrenwife.jpg", "bethany": "images/bethany.jpg"};
+people.forEach(p=>{if(PHOTOS[p.id])p.photo=PHOTOS[p.id];});
+const ROOTS = ['bill','loretta'];
+const COLORS = ['#e2492f','#2f5bd3','#128a7e','#8a4fd1','#d16a00','#c2185b'];
+
+const P = Object.fromEntries(people.map(p=>[p.id,p]));
+const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap = s=>s.charAt(0).toUpperCase()+s.slice(1);
+const w = (p,m,f,n)=>p.g==='m'?m:p.g==='f'?f:n;
+const kidsOf = id=>people.filter(p=>(p.parents||[]).includes(id));
+const firstChildren = [...new Set(ROOTS.flatMap(r=>kidsOf(r)))];
+
+// branch of each person = the child of Bill & Loretta they descend from (or married into)
+const branchOf = {};
+firstChildren.forEach((c,i)=>{
+  const col = COLORS[i%COLORS.length];
+  const walk = id=>{branchOf[id]=col; for(const s of [P[id].spouse,...(P[id].ex||[])]) if(s&&!branchOf[s]) branchOf[s]=col; kidsOf(id).forEach(k=>walk(k.id));};
+  walk(c.id);
+});
+const colorOf = id=>branchOf[id]||'var(--root)';
+
+// ---- Relationship engine ----
+function anc(id){const m=new Map([[id,0]]),q=[id];while(q.length){const c=q.shift();for(const p of (P[c].parents||[])) if(!m.has(p)){m.set(p,m.get(c)+1);q.push(p);}}return m;}
+function blood(v,p){const A=anc(v),B=anc(p);let best=null;for(const [k,a] of A) if(B.has(k)){const b=B.get(k);if(!best||a+b<best.a+best.b)best={a,b};}return best;}
+const G = n=>'great-'.repeat(Math.max(0,n));
+function kin({a,b},p){
+  if(!a&&!b) return 'You';
+  if(a===0) return cap(b===1?w(p,'son','daughter','child'):G(b-2)+'grand'+w(p,'son','daughter','child'));
+  if(b===0) return cap(a===1?w(p,'dad','mom','parent'):G(a-2)+'grand'+w(p,'pa','ma','parent'));
+  if(a===1&&b===1) return w(p,'Brother','Sister','Sibling');
+  if(a===1) return cap(G(b-3)+(b>=3?'grand':'')+w(p,'nephew','niece','niece/nephew'));
+  if(b===1) return cap(G(a-2)+w(p,'uncle','aunt','aunt/uncle'));
+  const d=Math.min(a,b)-1,r=Math.abs(a-b),ord=['','first','second','third','fourth','fifth'];
+  if(d===1&&!r) return 'Cousin';
+  return cap(ord[d]+' cousin'+(r?' '+(['','once','twice','three times'][r]||r+' times')+' removed':''));
+}
+function rel(v,id){
+  const p=P[id],V=P[v];
+  const bl=blood(v,id); if(bl) return kin(bl,p);
+  if(p.spouse===v) return w(p,'Husband','Wife','Spouse');
+  const step=(k,p)=>k.a===1?w(p,'stepdad','stepmom','stepparent'):G(k.a-2)+'step-grand'+w(p,'pa','ma','parent');
+  if(p.spouse){const k=blood(v,p.spouse); if(k){
+    if(k.b===0&&k.a>=1) return cap(step(k,p));
+    if(k.a===1&&k.b===1) return w(p,'Brother-in-law','Sister-in-law','Sibling-in-law');
+    if(k.a===0) return cap(G(k.b-2)+(k.b>=2?'grand':'')+w(p,'son','daughter','child')+'-in-law');
+    if(k.b===1||(k.a===1&&k.b>=2)) return kin(k,p);
+    return `${kin(k,P[p.spouse])} ${P[p.spouse].name}'s ${w(p,'husband','wife','spouse')}`;
+  }}
+  if(V.spouse){const k=blood(V.spouse,id); if(k){
+    if(k.b===0) return cap(G(k.a-2)+(k.a>=2?'grand':'')+w(p,'father','mother','parent')+'-in-law');
+    if(k.a===1&&k.b===1) return w(p,'Brother-in-law','Sister-in-law','Sibling-in-law');
+    if(k.a===1) return kin(k,p);
+    return `${P[V.spouse].name}'s ${kin(k,p).toLowerCase()}`;
+  }}
+  for(const e of (p.ex||[])){ if(e===v) return p.died?w(p,'Late husband','Late wife','Late spouse'):w(p,'Ex-husband','Ex-wife','Ex-spouse'); if(blood(v,e)||e===V.spouse){const ke=blood(v,e); if(p.died&&ke&&ke.b===0&&ke.a>=1) return 'Late '+step(ke,p); const r=rel(v,e);const n=P[e].nick||P[e].name;const who=SHORT.test(r)?`${r} ${n}`:n;return `${who}'s ${p.died?'late ':'ex-'}${w(p,'husband','wife','spouse')}`;}}
+  if(V.spouse&&p.spouse&&blood(V.spouse,p.spouse)) return `${P[V.spouse].name}'s ${rel(V.spouse,id).toLowerCase()}`;
+  return 'Family';
+}
+const SHORT=/^(Aunt|Uncle|Great-|Grandpa|Grandma|Cousin)/;
+function called(v,id){const r=rel(v,id),n=P[id].name;
+  if(r==='You') return 'you'; if(r==='Dad'||r==='Mom') return 'your '+r.toLowerCase();
+  if(SHORT.test(r)&&!r.includes(' cousin')&&!r.includes('removed')) return `${r} ${n}`;
+  return `${n} (your ${r.toLowerCase()})`;}
+
+// ---- State ----
+let me='madi';
+try{const s=localStorage.getItem('ft-me'); if(s&&P[s]) me=s;}catch(e){}
+const sel=document.getElementById('me');
+const order=[...firstChildren.flatMap(c=>{const out=[];const walk=id=>{out.push(id);for(const s of [P[id].spouse,...(P[id].ex||[])])if(s&&!out.includes(s))out.push(s);kidsOf(id).forEach(k=>walk(k.id));};walk(c.id);return out;}),...ROOTS,'dixie','barbara'];
+sel.innerHTML=order.filter((x,i,a)=>a.indexOf(x)===i&&!P[x].unknown).map(id=>`<option value="${esc(id)}">${esc(P[id].name)}</option>`).join('');
+sel.value=me;
+
+// ---- Rendering ----
+const initials=p=>esc((p.name||'?').slice(0,1));
+const avatar=p=>p.photo?`<img src="${esc(p.photo)}" alt="">`:initials(p);
+function tag(id,sm){const p=P[id],r=rel(me,id);
+  return `<button class="tag${sm?' sm':''}${id===me?' me':''}" data-id="${esc(id)}" style="--c:${colorOf(id)}">
+  <span class="hb">${r==='You'?"That's you":esc(r)}</span>
+  <span class="bd"><span class="av">${avatar(p)}</span><span><span class="nm">${esc(p.nick||p.name)}</span><span class="sub">${p.died?'Passed away '+esc(p.died):esc(p.place||'')}</span></span></span></button>`;}
+const couple=(id,sm)=>tag(id,sm)+(P[id].spouse?tag(P[id].spouse,sm):'')+(P[id].ex||[]).filter(e=>kidsOf(id).some(k=>(k.parents||[]).includes(e))).map(e=>tag(e,true)).join('');
+const moreChip=id=>P[id].more?`<span class="ghost">+${P[id].more} more ${P[id].more>1?'kids, names':'kid, name'} needed</span>`:'';
+
+function unit(id){const kids=kidsOf(id);
+  return `<div class="unit"><div class="row">${couple(id,true)}</div>${kids.length||P[id].more?`<div class="next"><small>${esc(P[id].name)}'s kids</small><div class="row">${kids.map(k=>couple(k.id,true)).join('')}${moreChip(id)}</div></div>`:''}</div>`;}
+
+function render(){
+  document.getElementById('roots').innerHTML=tag(ROOTS[0])+'<span class="amp">&amp;</span>'+tag(ROOTS[1])+'<div class="later"><small>Grandpa Bill later married</small><div class="row">'+tag('dixie',true)+tag('barbara',true)+'</div></div>';
+  document.getElementById('branches').innerHTML=firstChildren.map(c=>{const kids=kidsOf(c.id);
+    return `<section class="band branch" id="b-${esc(c.id)}" style="--c:${colorOf(c.id)}"><div class="wrap">
+      <h2><span>${esc(c.name)}</span>'s family</h2>
+      <div class="gen"><div class="row">${couple(c.id)}</div></div>
+      ${kids.length?`<div class="gen"><h3>${esc(c.name)}'s kids, and their families</h3><div class="units">${kids.map(k=>unit(k.id)).join('')}</div></div>`:''}
+    </div></section>`;}).join('');
+  drawTree();
+}
+
+function drawTree(){
+  const svg=document.getElementById('tree'),n=firstChildren.length,cx=450,base=360;
+  let out=`<path d="M${cx} ${base} L${cx} 270" stroke="var(--ink)" stroke-width="22" stroke-linecap="round"/>`;
+  out+=`<text x="${cx}" y="395" text-anchor="middle" font-family="Permanent Marker,cursive" font-size="26" fill="var(--root)">Bill &amp; Loretta</text>`;
+  firstChildren.forEach((c,i)=>{
+    const x=n===1?cx:110+i*(680/(n-1)),y=170,col=colorOf(c.id);
+    const fam=people.filter(p=>branchOf[p.id]===col);
+    out+=`<g class="br" data-go="b-${esc(c.id)}" role="link" aria-label="${esc(c.name)}'s family, ${fam.length} people">`;
+    out+=`<path d="M${cx} 280 C${cx} 220, ${x} 240, ${x} ${y}" fill="none" stroke="var(--ink)" stroke-width="12" stroke-linecap="round"/>`;
+    fam.forEach((p,j)=>{const a=j*2.39996,r=Math.sqrt(j)*17;
+      out+=`<circle class="lf" cx="${(x+Math.cos(a)*r).toFixed(1)}" cy="${(y-14+Math.sin(a)*r*0.8).toFixed(1)}" r="11" fill="${col}" stroke="var(--bg)" stroke-width="3"><title>${esc(p.name)}</title></circle>`;});
+    const top=y-14-Math.sqrt(fam.length)*14-26;
+    out+=`<text x="${x}" y="${top}" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="24" fill="${col}">${esc(c.name)}</text>`;
+    out+=`<text x="${x}" y="${top+24}" text-anchor="middle" font-family="Figtree,sans-serif" font-size="17" fill="var(--mute)">${fam.length} people</text></g>`;
+  });
+  svg.innerHTML=out;
+}
+
+// ---- Detail panel ----
+const panel=document.getElementById('panel'),scrim=document.getElementById('scrim');
+function open(id){const p=P[id],r=rel(me,id),par=(p.parents||[]);
+  let how='';
+  if(par.length&&!par.includes(me)){how=`${esc(p.name)} is ${esc(par.map(x=>called(me,x)).join(' and '))}'s ${w(p,'son','daughter','child')}.`;}
+  const kids=kidsOf(id);
+  const chips=ids=>`<div class="chips">${ids.map(x=>`<button class="chip" data-id="${esc(x)}">${esc(P[x].nick||P[x].name)}</button>`).join('')}</div>`;
+  panel.style.setProperty('--c',colorOf(id));
+  panel.innerHTML=`<div class="hb">${p.photo?`<img class="big" src="${esc(p.photo)}" alt="">`:''}${r==='You'?"That's you":'Your '+esc(r.toLowerCase())}<span class="nm">${esc(p.name)}${p.nick?` <small style="font-size:22px">"${esc(p.nick)}"</small>`:''}</span><button class="x" id="px" aria-label="Close">×</button></div>
+  ${how?`<p class="how">${how}</p>`:''}
+  <dl>
+    ${p.about?`<dt>About</dt><dd>${esc(p.about)}</dd>`:''}
+    ${p.place?`<dt>Lives in</dt><dd>${esc(p.place)}</dd>`:''}
+    ${p.bday?`<dt>Birthday</dt><dd>${esc(p.bday)}</dd>`:''}
+    ${p.died?`<dt>Passed away</dt><dd>${esc(p.died)}</dd>`:''}
+    ${p.spouse?`<dt>Married to</dt><dd>${chips([p.spouse])}</dd>`:''}
+    ${p.ex?`<dt>${p.died||p.ex.some(e=>P[e].died)?'Was married to':'Previously married to'}</dt><dd>${chips(p.ex)}</dd>`:''}
+    ${id==='bill'?`<dt>Was married to</dt><dd>${chips(['loretta'])}</dd>`:''}
+    ${par.length?`<dt>Parents</dt><dd>${chips(par)}</dd>`:''}
+    ${kids.length||p.more?`<dt>Kids</dt><dd>${chips(kids.map(k=>k.id))}${p.more?`<span class="sub">Plus ${p.more} more whose names we still need.</span>`:''}</dd>`:''}
+  </dl>${p.fb?`<a class="fb" href="https://www.facebook.com/${esc(p.fb)}" target="_blank" rel="noopener">Facebook profile</a>`:''}`;
+  panel.classList.add('on');scrim.classList.add('on');document.getElementById('px').focus();}
+function close(){panel.classList.remove('on');scrim.classList.remove('on');}
+scrim.addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+document.addEventListener('click',e=>{
+  if(e.target.closest('#px')) return close();
+  const t=e.target.closest('[data-id]'); if(t) return open(t.dataset.id);
+  const g=e.target.closest('[data-go]'); if(g) document.getElementById(g.dataset.go)?.scrollIntoView({behavior:'smooth'});
+});
+
+// ---- Name game ----
+let score=0,tries=0,cur=null;
+function ask(){
+  const all=people.filter(p=>p.id!==me&&!p.unknown),withPic=all.filter(p=>p.photo);const pool=withPic.length>=6?withPic:all;
+  cur=pool[Math.floor(Math.random()*pool.length)];
+  const same=pool.filter(p=>p.id!==cur.id&&p.g===cur.g).sort(()=>Math.random()-.5);
+  const rest=pool.filter(p=>p.id!==cur.id&&p.g!==cur.g).sort(()=>Math.random()-.5);
+  const opts=[cur,...[...same,...rest].slice(0,3)].sort(()=>Math.random()-.5);
+  const par=(cur.parents||[]).filter(x=>x!==me);
+  const clue=[cur.place&&`Lives in ${cur.place}`,par.length&&`${cap(par.map(x=>called(me,x)).join(' and '))}'s ${w(cur,'son','daughter','child')}`,cur.spouse&&cur.spouse!==me&&`Married to ${P[cur.spouse].name}`].filter(Boolean).join(' · ');
+  document.getElementById('gcard').style.setProperty('--c',colorOf(cur.id));
+  document.getElementById('gcard').innerHTML=`<div class="av">${cur.photo?`<img src="${esc(cur.photo)}" alt="">`:'?'}</div>
+    <div class="q">${(r=>r.includes("'s ")?`Who is ${esc(r)}?`:`What's the name of your ${esc(r.toLowerCase())}?`)(rel(me,cur.id))}</div><div class="clue">${esc(clue)}</div>
+    <div class="opts">${opts.map(o=>`<button data-pick="${esc(o.id)}">${esc(o.name)}</button>`).join('')}</div>`;
+}
+document.getElementById('gcard').addEventListener('click',e=>{
+  const b=e.target.closest('[data-pick]'); if(!b||b.disabled) return;
+  e.stopPropagation(); tries++;
+  const right=b.dataset.pick===cur.id; if(right) score++;
+  document.querySelectorAll('[data-pick]').forEach(x=>{x.disabled=true;if(x.dataset.pick===cur.id)x.classList.add('ok');else if(x===b)x.classList.add('no');});
+  document.getElementById('gscore').textContent=`${score} of ${tries}`;
+},true);
+document.getElementById('gnext').addEventListener('click',ask);
+
+// ---- Tabs + picker ----
+const tF=document.getElementById('tFam'),tG=document.getElementById('tGame');
+function view(g){document.getElementById('fam').hidden=g;document.getElementById('game').hidden=!g;tF.setAttribute('aria-pressed',!g);tG.setAttribute('aria-pressed',g);if(g)ask();}
+tF.addEventListener('click',()=>view(false));tG.addEventListener('click',()=>view(true));
+sel.addEventListener('change',()=>{me=sel.value;try{localStorage.setItem('ft-me',me);}catch(e){}render();if(!document.getElementById('game').hidden){score=0;tries=0;document.getElementById('gscore').textContent='0 of 0';ask();}});
+
+render();
+}
+</script>
+</body>
+</html>
