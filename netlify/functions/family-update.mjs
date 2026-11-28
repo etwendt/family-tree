@@ -9,7 +9,7 @@ const MAX_PHOTO = 8 * 1024 * 1024;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // Styled like the site's reunion name tags: colored band, marker-lettered name, white card.
-const MARKER = "'Permanent Marker','Marker Felt','Comic Sans MS',cursive";
+const MARKER = "'Permanent Marker','Marker Felt',Figtree,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif";
 const SANS = "Figtree,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif";
 const INK = '#1b1d21', MUTE = '#5d636b', LINE = '#e3e5e8', SOFT = '#f4f5f7', TAG = '#e2492f';
 
@@ -27,7 +27,7 @@ function email({ from, about, details, photos }) {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
       <tr><td style="background:${TAG};color:#ffffff;font:800 15px/1.2 ${SANS};padding:10px 20px;border-radius:14px 14px 0 0">Suggested update</td></tr>
       <tr><td style="padding:20px 20px 6px">
-        <div style="font:34px/1.1 ${MARKER};color:${INK}">${esc(who)}</div>
+        <div style="font:800 34px/1.1 ${MARKER};color:${INK}">${esc(who)}</div>
         <div style="font:400 15px/1.4 ${SANS};color:${MUTE};margin-top:6px">Sent by <strong style="color:${INK}">${esc(from)}</strong></div>
       </td></tr>
       <tr><td style="padding:14px 20px 4px">
