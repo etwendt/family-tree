@@ -327,7 +327,12 @@ let me='madi';
 try{const s=localStorage.getItem('ft-me'); if(s&&P[s]) me=s;}catch(e){}
 const sel=document.getElementById('me');
 const order=[...firstChildren.flatMap(c=>{const out=[];const walk=id=>{out.push(id);for(const s of [P[id].spouse,...(P[id].ex||[])])if(s&&!out.includes(s))out.push(s);kidsOf(id).forEach(k=>walk(k.id));};walk(c.id);return out;}),...ROOTS,'dixie','barbara'];
-sel.innerHTML=order.filter((x,i,a)=>a.indexOf(x)===i&&!P[x].unknown).map(id=>`<option value="${esc(id)}">${esc(P[id].name)}</option>`).join('');
+const pick=order.filter((x,i,a)=>a.indexOf(x)===i&&!P[x].unknown);
+const dup=n=>pick.filter(x=>P[x].name===n).length>1;
+const optName=id=>{const p=P[id];if(!dup(p.name))return p.name;if(p.nick&&p.nick!==p.name)return p.nick;
+  const par=(p.parents||[])[0];if(par)return `${p.name} (${P[par].nick||P[par].name}'s ${w(p,'son','daughter','child')})`;
+  if(p.spouse)return `${p.name} (${P[p.spouse].nick||P[p.spouse].name}'s ${w(p,'husband','wife','spouse')})`;return p.name;};
+sel.innerHTML=pick.map(id=>({id,n:optName(id)})).sort((a,b)=>a.n.localeCompare(b.n)).map(o=>`<option value="${esc(o.id)}">${esc(o.n)}</option>`).join('');
 sel.value=me;
 
 // ---- Rendering ----
@@ -343,16 +348,29 @@ const moreChip=id=>P[id].more?`<span class="ghost">+${P[id].more} more ${P[id].m
 function unit(id){const kids=kidsOf(id);
   return `<div class="unit"><div class="row">${couple(id,true)}</div>${kids.length||P[id].more?`<div class="next"><small>${esc(P[id].name)}'s kids</small><div class="row">${kids.map(k=>couple(k.id,true)).join('')}${moreChip(id)}</div></div>`:''}</div>`;}
 
-// How "Bill" reads in the "later married" note, from the selected person's point of view
-function billLabel(){const r=rel(me,'bill'),n=P.bill.nick||P.bill.name;
-  if(r==='You') return 'You'; if(r==='Dad') return 'Your dad';
-  if(/^(Great-)*grandpa$/i.test(r)) return `${r} ${n}`;
-  if(r==='Family'||/^(Husband|Ex-husband|Late husband)$/.test(r)) return n;
-  if(r.includes("'s ")) return `${r} ${n}`;
-  return `Your ${r.toLowerCase()} ${n}`;}
+// How Bill or Loretta reads in a sentence, from the selected person's point of view
+function whoLabel(id,lower){const r=rel(me,id),n=P[id].nick||P[id].name;let out;
+  if(r==='You') out='You'; else if(r==='Dad'||r==='Mom') out='Your '+r.toLowerCase();
+  else if(/^(Great-)*grand(pa|ma)$/i.test(r)) out=`${r} ${n}`;
+  else if(r==='Family'||/^(Late |Ex-)?(husband|wife)$/i.test(r)) out=n;
+  else if(r.includes("'s ")) out=`${r} ${n}`;
+  else out=`Your ${r.toLowerCase()} ${n}`;
+  return lower&&/^(You|Your)\b/.test(out)?out.charAt(0).toLowerCase()+out.slice(1):out;}
+const NUM=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+function lede(){const kids=firstChildren.map(c=>c.id===me?'you':(c.nick||c.name));
+  const list=kids.length>1?kids.slice(0,-1).join(', ')+', and '+kids.at(-1):kids.join('');
+  const lor=me==='loretta'?'Loretta':whoLabel('loretta').replace(/^Your (grandmother-in-law|mother-in-law) /,'Your $1, ').replace(/(-in-law, Loretta)$/,'$1,');
+  const rb=rel(me,'bill'),rl=rel(me,'loretta');let who;
+  if(rb==='Dad') who='Your parents, Bill and Loretta,';
+  else if(rb==='Father-in-law') who='Your in-laws, Bill and Loretta,';
+  else if(rb==='Grandfather-in-law') who='Your grandparents-in-law, Bill and Loretta,';
+  else if(me==='loretta') who='You and Bill';
+  else who=`${whoLabel('bill')} and ${whoLabel('loretta',true)}`;
+  return `${who} had ${NUM[kids.length]||kids.length} kids: ${list}. ${lor} passed away in ${P.loretta.died}. Pick who you are up top and every name tag will tell you how that person is related to you. Tap anyone to learn more.`;}
 
 function render(){
-  document.getElementById('roots').innerHTML=tag(ROOTS[0])+'<span class="amp">&amp;</span>'+tag(ROOTS[1])+'<div class="later"><small>'+esc(billLabel())+' later married</small><div class="row">'+tag('dixie',true)+tag('barbara',true)+'</div></div>';
+  document.getElementById('lede').textContent=lede();
+  document.getElementById('roots').innerHTML=tag(ROOTS[0])+'<span class="amp">&amp;</span>'+tag(ROOTS[1])+'<div class="later"><small>'+esc(whoLabel('bill'))+' later married</small><div class="row">'+tag('dixie',true)+tag('barbara',true)+'</div></div>';
   document.getElementById('branches').innerHTML=firstChildren.map(c=>{const kids=kidsOf(c.id);
     return `<section class="band branch" id="b-${esc(c.id)}" style="--c:${colorOf(c.id)}"><div class="wrap">
       <h2><span>${esc(c.name)}</span>'s family</h2>
