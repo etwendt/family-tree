@@ -13,6 +13,24 @@ const MARKER = "'Permanent Marker','Marker Felt',Figtree,-apple-system,'Segoe UI
 const SANS = "Figtree,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif";
 const INK = '#1b1d21', MUTE = '#5d636b', LINE = '#e3e5e8', SOFT = '#f4f5f7', TAG = '#e2492f';
 
+// Opens a Claude Code session on the site's repo with the update prefilled (not sent).
+function claudeLink({ from, about, details, photos }) {
+  const prompt = `Add this update to my family tree site (family.ericwendt.com, repo etwendt/family-tree). Edit the people data in index.html, keep everything else as is, then push to main so it deploys.
+
+Submitted through the site's update form:
+From: ${from}
+About: ${about || '(not given)'}
+What should change:
+${details.slice(0, 3000)}
+${photos ? `\n${photos} photo(s) came with it. I'll add them here.` : ''}
+If anything is unclear (who someone is, how they're related), ask me before changing it.`;
+  const u = new URL('https://claude.ai/code/new');
+  u.searchParams.set('repo', 'etwendt/family-tree');
+  u.searchParams.set('branch', 'main');
+  u.searchParams.set('q', prompt);
+  return esc(u.toString());
+}
+
 function email({ from, about, details, photos }) {
   const who = about || 'Someone new';
   const label = (t) => `<div style="font:600 13px/1.3 ${SANS};color:${MUTE};margin:0 0 4px">${t}</div>`;
@@ -36,7 +54,9 @@ function email({ from, about, details, photos }) {
       </td></tr>
       ${photos ? `<tr><td style="padding:14px 20px 0">${label('Photos')}<div style="font:400 15px/1.4 ${SANS};color:${INK}">${photos} attached to this email</div></td></tr>` : ''}
       <tr><td style="padding:22px 20px 24px">
-        <a href="https://family.ericwendt.com/" style="display:inline-block;background:${INK};color:#ffffff;font:800 15px/1 ${SANS};text-decoration:none;padding:14px 20px;border-radius:10px">Open the family tree</a>
+        <a href="${claudeLink({ from, about, details, photos })}" style="display:inline-block;background:${INK};color:#ffffff;font:800 15px/1 ${SANS};text-decoration:none;padding:14px 20px;border-radius:10px;margin:0 8px 8px 0">Send to Claude</a>
+        <a href="https://family.ericwendt.com/" style="display:inline-block;background:#ffffff;color:${INK};font:800 15px/1 ${SANS};text-decoration:none;padding:12px 18px;border:2px solid ${LINE};border-radius:10px;margin:0 0 8px">Open the family tree</a>
+        ${photos ? `<div style="font:400 13px/1.5 ${SANS};color:${MUTE};margin-top:6px">Photos don't carry over to Claude. Forward this email or drop them into the chat.</div>` : ''}
       </td></tr>
     </table>
   </td></tr>
