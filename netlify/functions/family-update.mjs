@@ -8,6 +8,43 @@ const MAX_PHOTO = 8 * 1024 * 1024;
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+// Styled like the site's reunion name tags: colored band, marker-lettered name, white card.
+const MARKER = "'Permanent Marker','Marker Felt','Comic Sans MS',cursive";
+const SANS = "Figtree,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif";
+const INK = '#1b1d21', MUTE = '#5d636b', LINE = '#e3e5e8', SOFT = '#f4f5f7', TAG = '#e2492f';
+
+function email({ from, about, details, photos }) {
+  const who = about || 'Someone new';
+  const label = (t) => `<div style="font:600 13px/1.3 ${SANS};color:${MUTE};margin:0 0 4px">${t}</div>`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Permanent+Marker&display=swap" rel="stylesheet">
+<meta name="color-scheme" content="light"></head>
+<body style="margin:0;padding:0;background:${SOFT}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${SOFT}"><tr><td align="center" style="padding:28px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
+  <tr><td style="padding:0 4px 14px;font:800 15px/1 ${SANS};color:${INK}">The Wendt Family</td></tr>
+  <tr><td style="background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 1px 0 ${LINE},0 8px 24px -12px rgba(0,0,0,.25)">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+      <tr><td style="background:${TAG};color:#ffffff;font:800 15px/1.2 ${SANS};padding:10px 20px;border-radius:14px 14px 0 0">Suggested update</td></tr>
+      <tr><td style="padding:20px 20px 6px">
+        <div style="font:34px/1.1 ${MARKER};color:${INK}">${esc(who)}</div>
+        <div style="font:400 15px/1.4 ${SANS};color:${MUTE};margin-top:6px">Sent by <strong style="color:${INK}">${esc(from)}</strong></div>
+      </td></tr>
+      <tr><td style="padding:14px 20px 4px">
+        ${label('What should change')}
+        <div style="font:400 17px/1.55 ${SANS};color:${INK};white-space:pre-wrap;background:${SOFT};border-radius:10px;padding:14px 16px">${esc(details)}</div>
+      </td></tr>
+      ${photos ? `<tr><td style="padding:14px 20px 0">${label('Photos')}<div style="font:400 15px/1.4 ${SANS};color:${INK}">${photos} attached to this email</div></td></tr>` : ''}
+      <tr><td style="padding:22px 20px 24px">
+        <a href="https://family.ericwendt.com/" style="display:inline-block;background:${INK};color:#ffffff;font:800 15px/1 ${SANS};text-decoration:none;padding:14px 20px;border-radius:10px">Open the family tree</a>
+      </td></tr>
+    </table>
+  </td></tr>
+  <tr><td style="padding:14px 4px 0;font:400 13px/1.5 ${SANS};color:${MUTE}">Sent from the update form on family.ericwendt.com. Nothing changes on the site until you add it.</td></tr>
+</table>
+</td></tr></table></body></html>`;
+}
+
 export default async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
 
@@ -41,9 +78,7 @@ export default async (req) => {
 
   const subject = `Family tree update: ${about || 'someone new'} (from ${from})`;
   const text = `From: ${from}\nAbout: ${about || '(not given)'}\n\n${details}\n\nPhotos attached: ${attachments.length}`;
-  const html = `<p><strong>From:</strong> ${esc(from)}<br><strong>About:</strong> ${esc(about || '(not given)')}</p>
-<p style="white-space:pre-wrap">${esc(details)}</p>
-<p style="color:#666">Photos attached: ${attachments.length}</p>`;
+  const html = email({ from, about, details, photos: attachments.length });
 
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
