@@ -329,7 +329,7 @@ const sel=document.getElementById('me');
 const order=[...firstChildren.flatMap(c=>{const out=[];const walk=id=>{out.push(id);for(const s of [P[id].spouse,...(P[id].ex||[])])if(s&&!out.includes(s))out.push(s);kidsOf(id).forEach(k=>walk(k.id));};walk(c.id);return out;}),...ROOTS,'dixie','barbara'];
 const pick=order.filter((x,i,a)=>a.indexOf(x)===i&&!P[x].unknown);
 const dup=n=>pick.filter(x=>P[x].name===n).length>1;
-const optName=id=>{const p=P[id];if(!dup(p.name))return p.name;if(p.nick&&p.nick!==p.name)return p.nick;
+const optName=id=>{const p=P[id];if(id==='bill')return p.nick;if(!dup(p.name))return p.name;if(p.nick&&p.nick!==p.name)return p.nick;
   const par=(p.parents||[])[0];if(par)return `${p.name} (${P[par].nick||P[par].name}'s ${w(p,'son','daughter','child')})`;
   if(p.spouse)return `${p.name} (${P[p.spouse].nick||P[p.spouse].name}'s ${w(p,'husband','wife','spouse')})`;return p.name;};
 sel.innerHTML=pick.map(id=>({id,n:optName(id)})).sort((a,b)=>a.n.localeCompare(b.n)).map(o=>`<option value="${esc(o.id)}">${esc(o.n)}</option>`).join('');
