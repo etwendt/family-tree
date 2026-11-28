@@ -452,8 +452,10 @@ updf.addEventListener('submit',async e=>{
   try{
     const fd=new FormData(updf);
     for(const n of ['photo1','photo2','photo3']){const f=fd.get(n);fd.delete(n);const s=await shrink(f);if(s)fd.append(n,s,s.name);}
-    const r=await fetch('/',{method:'POST',body:fd});
+    // Email Eric via the Resend function, then keep a backup copy in Netlify Forms.
+    const r=await fetch('/.netlify/functions/family-update',{method:'POST',body:fd});
     if(!r.ok)throw new Error(r.status);
+    fetch('/',{method:'POST',body:fd}).catch(()=>{});
     updf.hidden=true;updd.hidden=false;
   }catch(err){upde.textContent="That didn't send. Check your connection and try again.";upde.hidden=false;}
   finally{upds.disabled=false;upds.textContent='Send update';}
