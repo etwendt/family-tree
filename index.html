@@ -110,6 +110,22 @@ button:focus-visible,select:focus-visible,.tag:focus-visible{outline:3px solid #
 .btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:800;cursor:pointer}
 [hidden]{display:none!important}
 @media(max-width:600px){.tag{width:100%}.tag.sm{width:calc(50% - 5px)}.bar strong{width:100%}}
+
+/* update form */
+.upd{display:inline-flex;align-items:center;min-height:44px;margin:12px 24px 0;padding:0 16px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+.note .upd{margin:12px 0 0}
+#updw{position:fixed;inset:0;z-index:30;background:#0007;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
+#updw.on{display:flex}
+#updw form,#updw .done{background:var(--card);color:var(--ink);width:min(560px,100%);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:14px}
+#updw h2{font-size:26px;font-weight:800}
+#updw p{margin:0;color:var(--mute)}
+#updw label{display:flex;flex-direction:column;gap:6px;font-weight:600}
+#updw input[type=text],#updw textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#updw textarea{min-height:120px;resize:vertical}
+#updw input[type=file]{font-size:15px}
+#updw .row2{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#updw .hp{position:absolute;left:-9999px}
+#updw .err{color:#e2492f;font-weight:600}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -131,7 +147,7 @@ button:focus-visible,select:focus-visible,.tag:focus-visible{outline:3px solid #
     <div class="roots" id="roots"></div>
   </div></section>
   <div id="branches"></div>
-  <section class="band"><div class="wrap"><p class="note">Names, towns, and photos come from Facebook. Dashed boxes are kids whose names we still need.</p></div></section>
+  <section class="band"><div class="wrap"><p class="note">Names, towns, and photos come from Facebook. Dashed boxes are kids whose names we still need.</p><button type="button" class="upd" data-upd="">Add someone or fix something</button></div></section>
 </main>
 
 <main id="game" hidden>
@@ -141,6 +157,21 @@ button:focus-visible,select:focus-visible,.tag:focus-visible{outline:3px solid #
   </div></section>
 </main>
 
+<div id="updw" role="dialog" aria-modal="true" aria-labelledby="updh">
+<form name="family-update" method="POST" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" id="updf">
+  <input type="hidden" name="form-name" value="family-update">
+  <p class="hp"><label>Leave this empty <input name="bot-field"></label></p>
+  <h2 id="updh">Suggest an update</h2>
+  <p>New name, a fix, a new baby, a better photo. Eric reviews every update before it goes on the site.</p>
+  <label>Your name<input type="text" name="from" required autocomplete="name"></label>
+  <label>Who is this about?<input type="text" name="about" id="upda" placeholder="Their name, or &quot;someone new&quot;"></label>
+  <label>What should change?<textarea name="details" required placeholder="Names, spouses, kids, towns, birthdays, fun facts"></textarea></label>
+  <label>Photos (up to 3)<input type="file" name="photo1" accept="image/*"><input type="file" name="photo2" accept="image/*"><input type="file" name="photo3" accept="image/*"></label>
+  <p class="err" id="upde" hidden></p>
+  <div class="row2"><button type="button" class="upd" data-updclose>Cancel</button><button type="submit" class="btn" id="upds">Send update</button></div>
+</form>
+<div class="done" id="updd" hidden><h2>Thanks!</h2><p>Your update was sent to Eric. It will show up on the site once he adds it.</p><div class="row2"><button type="button" class="btn" data-updclose>Close</button></div></div>
+</div>
 <div class="scrim" id="scrim"></div>
 <aside class="panel" id="panel" aria-live="polite"></aside>
 
@@ -360,7 +391,7 @@ function open(id){const p=P[id],r=rel(me,id),par=(p.parents||[]);
     ${id==='bill'?`<dt>Was married to</dt><dd>${chips(['loretta'])}</dd>`:''}
     ${par.length?`<dt>Parents</dt><dd>${chips(par)}</dd>`:''}
     ${kids.length||p.more?`<dt>Kids</dt><dd>${chips(kids.map(k=>k.id))}${p.more?`<span class="sub">Plus ${p.more} more whose names we still need.</span>`:''}</dd>`:''}
-  </dl>${(GALLERY[id]||[]).length?`<div class="gal"><h3>Photos</h3><div class="g">${GALLERY[id].map(f=>`<button data-full="${esc(f)}" aria-label="View photo"><img src="${esc(f)}" alt="" loading="lazy"></button>`).join('')}</div></div>`:''}${p.fb?`<a class="fb" href="https://www.facebook.com/${esc(p.fb)}" target="_blank" rel="noopener">Facebook profile</a>`:''}`;
+  </dl>${(GALLERY[id]||[]).length?`<div class="gal"><h3>Photos</h3><div class="g">${GALLERY[id].map(f=>`<button data-full="${esc(f)}" aria-label="View photo"><img src="${esc(f)}" alt="" loading="lazy"></button>`).join('')}</div></div>`:''}${p.fb?`<a class="fb" href="https://www.facebook.com/${esc(p.fb)}" target="_blank" rel="noopener">Facebook profile</a>`:''}<button type="button" class="upd" data-upd="${esc(p.name)}">Suggest an update</button>`;
   panel.classList.add('on');scrim.classList.add('on');document.getElementById('px').focus();}
 function close(){panel.classList.remove('on');scrim.classList.remove('on');}
 scrim.addEventListener('click',close);
@@ -403,6 +434,30 @@ const tF=document.getElementById('tFam'),tG=document.getElementById('tGame');
 function view(g){document.getElementById('fam').hidden=g;document.getElementById('game').hidden=!g;tF.setAttribute('aria-pressed',!g);tG.setAttribute('aria-pressed',g);if(g)ask();}
 tF.addEventListener('click',()=>view(false));tG.addEventListener('click',()=>view(true));
 sel.addEventListener('change',()=>{me=sel.value;try{localStorage.setItem('ft-me',me);}catch(e){}render();if(!document.getElementById('game').hidden){score=0;tries=0;document.getElementById('gscore').textContent='0 of 0';ask();}});
+
+// ---- Update form (Netlify Forms; Eric reviews submissions) ----
+const updw=document.getElementById('updw'),updf=document.getElementById('updf'),updd=document.getElementById('updd'),upde=document.getElementById('upde'),upds=document.getElementById('upds');
+document.addEventListener('click',e=>{
+  const o=e.target.closest('[data-upd]');
+  if(o){updf.reset();updf.hidden=false;updd.hidden=true;upde.hidden=true;document.getElementById('upda').value=o.dataset.upd||'';updw.classList.add('on');updf.querySelector('[name=from]').focus();return;}
+  if(e.target.closest('[data-updclose]')||e.target===updw)updw.classList.remove('on');
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&updw.classList.contains('on')){e.stopImmediatePropagation();updw.classList.remove('on');}},true);
+function shrink(file){return new Promise(res=>{if(!file||!file.size)return res(null);
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{const m=1600,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>res(b?new File([b],(file.name||'photo').replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):file),'image/jpeg',0.85);};
+  img.onerror=()=>{URL.revokeObjectURL(url);res(file);};img.src=url;});}
+updf.addEventListener('submit',async e=>{
+  e.preventDefault();upde.hidden=true;upds.disabled=true;upds.textContent='Sending…';
+  try{
+    const fd=new FormData(updf);
+    for(const n of ['photo1','photo2','photo3']){const f=fd.get(n);fd.delete(n);const s=await shrink(f);if(s)fd.append(n,s,s.name);}
+    const r=await fetch('/',{method:'POST',body:fd});
+    if(!r.ok)throw new Error(r.status);
+    updf.hidden=true;updd.hidden=false;
+  }catch(err){upde.textContent="That didn't send. Check your connection and try again.";upde.hidden=false;}
+  finally{upds.disabled=false;upds.textContent='Send update';}
+});
 
 render();
 }
